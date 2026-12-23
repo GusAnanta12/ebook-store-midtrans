@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Plus, BookOpen, ShoppingBag, Banknote } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getAdminSession } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -14,6 +16,11 @@ function formatRupiah(amount: number) {
 }
 
 async function AdminContent() {
+  const session = await getAdminSession();
+  if (!session) {
+    redirect("/admin/login");
+  }
+
   const [ebooks, orders] = await Promise.all([
     prisma.ebook.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.order.findMany({
