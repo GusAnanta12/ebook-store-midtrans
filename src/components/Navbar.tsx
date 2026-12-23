@@ -24,12 +24,6 @@ export default function Navbar() {
           >
             Cek Pesanan
           </Link>
-          <Link
-            href="/admin"
-            className="rounded-sm border border-[#E2DCD2] px-3.5 py-1.5 text-[#1A1918] transition-colors hover:border-[#1A1918]"
-          >
-            Admin
-          </Link>
         </nav>
       </div>
     </header>
