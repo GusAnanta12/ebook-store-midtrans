@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
+import { getAdminSession } from "@/lib/auth";
 
 function slugify(text: string) {
   return text
@@ -29,6 +30,11 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const session = await getAdminSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const formData = await req.formData();
 
     const title = String(formData.get("title") || "").trim();
@@ -37,7 +43,9 @@ export async function POST(req: Request) {
     const description = String(formData.get("description") || "").trim();
     const price = Number(formData.get("price") || 0);
     const pageCount = Number(formData.get("pageCount") || 0);
-    const language = String(formData.get("language") || "Bahasa Indonesia").trim();
+    const language = String(
+      formData.get("language") || "Bahasa Indonesia"
+    ).trim();
     const highlightsRaw = String(formData.get("highlights") || "").trim();
 
     const coverFile = formData.get("cover") as File | null;
@@ -109,4 +117,4 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
-}   
+}
