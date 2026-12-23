@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AdminEbookActions from "@/components/AdminEbookActions";
 
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -85,6 +86,7 @@ async function AdminContent() {
                 <th className="px-4 py-3 font-medium">Kategori</th>
                 <th className="px-4 py-3 font-medium">Harga</th>
                 <th className="px-4 py-3 font-medium">File PDF</th>
+                <th className="px-4 py-3 font-medium">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2DCD2]">
@@ -112,6 +114,19 @@ async function AdminContent() {
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-[#5C5752]">
                     {ebook.filePath}
+                  </td>
+                  <td className="px-4 py-3">
+                    <AdminEbookActions
+                      ebook={{
+                        id: ebook.id,
+                        title: ebook.title,
+                        author: ebook.author,
+                        category: ebook.category,
+                        price: ebook.price,
+                        description: ebook.description,
+                        isActive: ebook.isActive,
+                      }}
+                    />
                   </td>
                 </tr>
               ))}

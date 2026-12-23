@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
+import { sendEbookEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
   try {
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
 
     const order = await prisma.order.findUnique({
       where: { invoiceNumber: order_id },
-      include: { downloadTokens: true },
+      include: { downloadTokens: true, ebook: true },
     });
 
     if (!order) {
@@ -70,13 +71,13 @@ export async function POST(req: Request) {
       },
     });
 
-    // Buat DownloadToken otomatis jika status PAID dan belum punya token
+    // Buat DownloadToken otomatis & kirim email jika status PAID dan belum punya token
     if (newStatus === "PAID" && order.downloadTokens.length === 0) {
       const token = crypto.randomBytes(24).toString("hex");
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 7); // Berlaku 7 hari
 
-      await prisma.downloadToken.create({
+      const downloadToken = await prisma.downloadToken.create({
         data: {
           orderId: order.id,
           token,
@@ -84,6 +85,18 @@ export async function POST(req: Request) {
           expiresAt,
         },
       });
+
+      try {
+        await sendEbookEmail({
+          to: order.buyerEmail,
+          buyerName: order.buyerName,
+          invoiceNumber: order.invoiceNumber,
+          ebookTitle: order.ebook.title,
+          downloadToken: downloadToken.token,
+        });
+      } catch (emailErr) {
+        console.error("Gagal mengirim email Resend:", emailErr);
+      }
     }
 
     return NextResponse.json({ message: "OK" });
