@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   COOKIE_NAME,
   createSessionToken,
-  hashPassword,
+  verifyPassword,
 } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -28,9 +28,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const isMatch =
-      user.passwordHash === hashPassword(password) ||
-      user.passwordHash === password; // fallback jika seed awal masih plain text
+    const isMatch = verifyPassword(String(password), user.passwordHash);
 
     if (!isMatch) {
       return NextResponse.json(
