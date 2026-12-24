@@ -2,11 +2,11 @@ import Link from "next/link";
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E2DCD2] bg-[#FAF8F5]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[#E2DCD2] bg-[#FAF8F5]/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link
           href="/"
-          className="font-serif text-xl font-medium tracking-tight text-[#1A1918]"
+          className="font-serif text-lg tracking-tight text-[#1A1918] transition-opacity hover:opacity-75"
         >
           Lembar &amp; Tinta
         </Link>
@@ -20,7 +20,7 @@ export default function Navbar() {
           </Link>
           <Link
             href="/cek-pesanan"
-            className="transition-colors hover:text-[#1A1918]"
+            className="rounded-full border border-[#1A1918]/20 px-4 py-1.5 text-[#1A1918] transition-colors hover:border-[#1A1918] hover:bg-[#1A1918] hover:text-[#FAF8F5]"
           >
             Cek Pesanan
           </Link>
